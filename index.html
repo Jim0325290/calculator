@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的計算機</title>
+    <style>
+        /* --- CSS 樣式區 --- */
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .calculator {
+            background-color: #000;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            padding: 20px;
+            width: 320px;
+        }
+
+        .display {
+            background-color: #000;
+            color: #fff;
+            font-size: 3rem;
+            text-align: right;
+            padding: 20px 10px;
+            word-wrap: break-word;
+            word-break: break-all;
+            margin-bottom: 10px;
+            min-height: 60px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            height: 65px;
+            width: 65px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            font-weight: 500;
+        }
+
+        button:active {
+            opacity: 0.7;
+        }
+
+        /* 數字按鈕樣式 */
+        .btn-number {
+            background-color: #333;
+            color: #fff;
+        }
+
+        /* 運算符號樣式 (右側橘色) */
+        .btn-operator {
+            background-color: #ff9f0a;
+            color: #fff;
+        }
+
+        /* 功能按鈕樣式 (上方灰色) */
+        .btn-function {
+            background-color: #a5a5a5;
+            color: #000;
+        }
+
+        /* 讓 0 按鈕跨兩欄 */
+        .span-two {
+            grid-column: span 2;
+            width: 100%;
+            border-radius: 40px;
+            text-align: left;
+            padding-left: 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <div class="display" id="display">0</div>
+        <div class="buttons">
+            <button class="btn-function" onclick="clearDisplay()">AC</button>
+            <button class="btn-function" onclick="deleteNumber()">DEL</button>
+            <button class="btn-function" onclick="appendOperator('%')">%</button>
+            <button class="btn-operator" onclick="appendOperator('/')">÷</button>
+
+            <button class="btn-number" onclick="appendNumber('7')">7</button>
+            <button class="btn-number" onclick="appendNumber('8')">8</button>
+            <button class="btn-number" onclick="appendNumber('9')">9</button>
+            <button class="btn-operator" onclick="appendOperator('*')">×</button>
+
+            <button class="btn-number" onclick="appendNumber('4')">4</button>
+            <button class="btn-number" onclick="appendNumber('5')">5</button>
+            <button class="btn-number" onclick="appendNumber('6')">6</button>
+            <button class="btn-operator" onclick="appendOperator('-')">-</button>
+
+            <button class="btn-number" onclick="appendNumber('1')">1</button>
+            <button class="btn-number" onclick="appendNumber('2')">2</button>
+            <button class="btn-number" onclick="appendNumber('3')">3</button>
+            <button class="btn-operator" onclick="appendOperator('+')">+</button>
+
+            <button class="btn-number span-two" onclick="appendNumber('0')">0</button>
+            <button class="btn-number" onclick="appendNumber('.')">.</button>
+            <button class="btn-operator" onclick="calculateResult()">=</button>
+        </div>
+    </div>
+
+    <script>
+        let currentInput = '0'; // 目前輸入的數字
+        let previousInput = ''; // 之前輸入的數字
+        let operation = null;   // 目前選定的運算符號 (+, -, *, /)
+        let shouldResetScreen = false; // 是否在輸入新數字時清空螢幕
+
+        const displayElement = document.getElementById('display');
+
+        // 更新螢幕顯示
+        function updateDisplay() {
+            displayElement.textContent = currentInput;
+        }
+
+        // 輸入數字
+        function appendNumber(number) {
+            if (currentInput === '0' || shouldResetScreen) {
+                currentInput = number;
+                shouldResetScreen = false;
+            } else {
+                // 防止輸入多個小數點
+                if (number === '.' && currentInput.includes('.')) return;
+                currentInput += number;
+            }
+            updateDisplay();
+        }
+
+        // 清除所有 (AC)
+        function clearDisplay() {
+            currentInput = '0';
+            previousInput = '';
+            operation = null;
+            updateDisplay();
+        }
+
+        // 刪除最後一個字 (DEL)
+        function deleteNumber() {
+            if (currentInput.length === 1) {
+                currentInput = '0';
+            } else {
+                currentInput = currentInput.slice(0, -1);
+            }
+            updateDisplay();
+        }
+
+        // 選擇運算符號
+        function appendOperator(operator) {
+            if (operation !== null) calculateResult();
+            previousInput = currentInput;
+            operation = operator;
+            shouldResetScreen = true;
+        }
+
+        // 計算結果
+        function calculateResult() {
+            if (operation === null || shouldResetScreen) return;
+
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+            let result;
+
+            if (isNaN(prev) || isNaN(current)) return;
+
+            switch (operation) {
+                case '+':
+                    result = prev + current;
+                    break;
+                case '-':
+                    result = prev - current;
+                    break;
+                case '*':
+                    result = prev * current;
+                    break;
+                case '/':
+                    if (current === 0) {
+                        alert("不能除以 0！");
+                        clearDisplay();
+                        return;
+                    }
+                    result = prev / current;
+                    break;
+                case '%':
+                    result = prev % current;
+                    break;
+                default:
+                    return;
+            }
+
+            // 處理浮點數精度問題 (例如 0.1 + 0.2) 並轉回字串
+            currentInput = Math.round(result * 100000000) / 100000000 + '';
+            operation = null;
+            previousInput = '';
+            shouldResetScreen = true;
+            updateDisplay();
+        }
+    </script>
+</body>
+</html>
